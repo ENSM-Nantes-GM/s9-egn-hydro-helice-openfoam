@@ -1,17 +1,22 @@
-# TD Hélice marine — OpenFOAM (ENSM FON-S7)
+# TD Hélice marine — OpenFOAM (ENSM EGN-S9)
 
 Droits : ENSM, publié avec l'accord de l'École.
 
 Licences : code Apache 2.0 ([LICENSE](LICENSE)), documentation CC BY 4.0 ([LICENSE-docs](LICENSE-docs)) ; les composants tiers gardent leur propre licence (OpenFOAM lui-même n'est pas redistribué).
 
-TD CFD couvrant les 2 attendus OpenFOAM du référentiel **FON-S7 — Mécanique des fluides – Hydrodynamique**
-(TD 6h, réf. ING-GM 2e cycle DMO-FISE p.17 / EGN-FISE p.19) :
+TD CFD d'hélice marine en eau libre, **dernier TD du module EGN-S9 — Performances du navire** (partie CFD, PerfNav).
+Objectifs du TD :
 
-- Calcul de **portance et traînée d'une pale d'hélice marine** (script OpenFOAM).
-- Comparaison des résultats selon le **modèle de turbulence** (tutoriel OpenFOAM).
+- Calculer la **portance et la traînée d'une pale d'hélice marine** (script OpenFOAM).
+- Comparer les résultats selon le **modèle de turbulence** (tutoriel OpenFOAM).
 
-Les deux attendus sont traités sur un **même cas** : l'hélice en eau libre (tutoriel officiel
-OpenFOAM `incompressible/pimpleFoam/RAS/propeller`), décliné en 3 fermetures de turbulence.
+Les deux objectifs sont traités sur un **même cas** : l'hélice en eau libre (tutoriel officiel
+OpenFOAM `incompressible/pimpleFoam/RAS/propeller`), déclinée en 3 fermetures de turbulence.
+
+Historique : TD créé pour le module FON-S7 en 2026, remplacé dans ce module par le TD Profil portant.
+
+À venir : passage à l'hélice PPTC VP1304, avec ses essais d'eau libre (données SVA Potsdam, à télécharger sur leur site :
+https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/).
 
 ## Structure
 
@@ -21,11 +26,8 @@ Helice/
 ├── case_kOmegaSST/   — fermeture RAS k-omega SST
 ├── case_laminar/     — sans modèle de turbulence (simulationType laminar)
 ├── scripts/          — post-traitement Python (comparaison KT/KQ/eta0 entre modèles)
-└── docs/             — supports pédagogiques (à compléter, voir Helice/docs/STATUT.md)
+└── docs/             — supports pédagogiques (point d'entrée : Helice/docs/00_INDEX.md)
 ```
-
-Rattachement : [`TD-TP/FON-S7_MecaFluides-Hydro/README.md`](https://github.com/ChrisVhk/ENSM-Enseignement)
-(dépôt cours privé) et fiche référentiel `_Fiches/Fiche_FON-S7_MecaFluides-Hydrodynamique.md`.
 
 ## Démarrage rapide
 
@@ -37,18 +39,8 @@ bash 03_postprocess.sh  # compare KT, KQ, eta0 entre les 3 modèles
 bash 04_clean.sh        # nettoyage
 ```
 
-**Avant tout calcul long : pré-vol INV-23** (l'espace du disque HÔTE, jamais `df /` — le disque de la distro
-affiche des centaines de Go libres même quand l'hôte est plein).
-
-```bash
-bash _Setup/outils/preflight.sh                 # disque hôte, RAM ; sort en code != 0 et NOMME le seuil franchi
-bash _Setup/outils/preflight.sh Helice/case_X   # + vérifie qu'un calcul Foam est vivant sur ce cas
-```
-
-`_Setup/outils/preflight.sh` est une copie synchronisée du noyau ENSM (source de vérité :
-`ENSM-Enseignement/_Setup/outils/preflight.sh`, dépôt privé ; ce dépôt-ci ignore `_Setup/` sauf une liste
-d'outils propres). Sur une machine neuve, le recopier ou lancer
-`bash ~/ENSM-Enseignement/_Setup/synchroniser_noyau.sh <ce dépôt>`. Seuils : bloquant sous 15 Go libres sur
-l'hôte, alerte sous 40 Go.
+**Avant tout calcul long, vérifier la place libre sur le disque de l'ordinateur hôte (Windows)**, pas avec `df /` dans
+WSL : le disque de la distribution affiche des centaines de Go libres même quand celui de l'hôte est plein. Ne pas lancer
+sous 15 Go libres sur l'hôte ; prudence sous 40 Go.
 
 Chaque cas est autonome (mesh + solve), self-contained comme le tutoriel officiel dont il dérive.

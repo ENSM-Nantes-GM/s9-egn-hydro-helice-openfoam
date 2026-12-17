@@ -133,9 +133,10 @@ Résultat attendu :
 > Si le répertoire `propeller` est absent, le tutoriel peut aussi se trouver ici :
 > ```bash
 > find $FOAM_TUTORIALS -name "*propeller*" -type d
-> # Autres chemins possibles :
-> # $FOAM_TUTORIALS/incompressible/pimpleDyMFoam/propeller
-> # $FOAM_TUTORIALS/multiphase/interFoam/RAS/propeller
+> # Résultat attendu en v2412 :
+> # $FOAM_TUTORIALS/incompressible/pimpleFoam/RAS/propeller   (celui de ce TD)
+> # $FOAM_TUTORIALS/multiphase/interPhaseChangeDyMFoam/propeller   (cavitation, hors TD)
+> # $FOAM_TUTORIALS/resources/geometry/propeller   (géométrie seule)
 > ```
 
 ### 3.2 Copier le cas dans ton répertoire de travail
@@ -1116,7 +1117,7 @@ plt.show()
 
 | Critère | MRF (steady) | Sliding Grid / AMI (transitoire) | Overset / Chimère (transitoire) |
 |---|---|---|---|
-| **Solveur OpenFOAM** | `simpleFoam` | `pimpleFoam` + `pimpleDyMFoam` | `overPimpleDyMFoam` |
+| **Solveur OpenFOAM** | `simpleFoam` | `pimpleFoam` (avec `dynamicMeshDict` ; `pimpleDyMFoam` n'existe plus en v2412) | `overPimpleDyMFoam` |
 | **Type de maillage** | Fixe avec zone tournante fictive | Deux zones jointives glissantes | Deux maillages superposés indépendants |
 | **Rotation simulée** | Fictive (cadre de référence) | Réelle (interface AMI glissante) | Réelle (interpolation overset) |
 | **Instationnaire** | Non (moyenné en temps) | Oui | Oui |
@@ -1125,7 +1126,7 @@ plt.show()
 | **Complexité mise en œuvre** | Faible ✅ | Modérée | Élevée |
 | **Coût calcul** | Faible ✅ | Modéré | Élevé |
 | **Cas d'usage typique** | TP, design préliminaire | Eau libre précise, certification | Manœuvre, cavitation, couplage carène |
-| **Cas tutoriel natif v2412** | ✅ `pimpleFoam/RAS/propeller` | ✅ `pimpleDyMFoam/propeller` | ✅ `overPimpleDyMFoam/propeller` |
+| **Cas tutoriel natif v2412** | ❌ aucun : à construire (zone tournante dans `constant/MRFProperties`) | ✅ `pimpleFoam/RAS/propeller`, le seul tutoriel d'hélice monophasique de v2412 (l'autre, `multiphase/interPhaseChangeDyMFoam/propeller`, traite la cavitation) | ❌ aucun : ni KP505 ni hélice overset dans les tutoriels v2412 |
 
 ---
 
@@ -1258,7 +1259,7 @@ AMI_static_to_rotating
 #### Lancement
 
 ```bash
-cp -r $FOAM_TUTORIALS/incompressible/pimpleDyMFoam/propeller $FOAM_RUN/propeller_AMI
+cp -r $FOAM_TUTORIALS/incompressible/pimpleFoam/RAS/propeller $FOAM_RUN/propeller_AMI
 cd $FOAM_RUN/propeller_AMI
 ./Allrun
 ```
@@ -1292,7 +1293,9 @@ Maillage de fond (fixe)
 Les deux maillages se superposent — interpolation volumique.
 ```
 
-#### Cas tutoriel natif : KP505 (OpenFOAM ESI v2412)
+#### Cas de référence : KP505 (hors tutoriels OpenFOAM)
+
+> **Attention :** OpenFOAM ESI v2412 ne fournit **aucun tutoriel KP505** ni aucun tutoriel d'hélice en overset. Le cas se monte à la main, à partir de la géométrie KP505 publiée et des dictionnaires ci-dessous.
 
 Le propulseur **KP505** est une géométrie publique issue de la campagne SIMMAN 2008, utilisée comme référence internationale pour la validation des codes CFD navals.
 
@@ -1305,11 +1308,11 @@ Le propulseur **KP505** est une géométrie publique issue de la campagne SIMMAN
 | Version OpenFOAM | ESI v2406+ (compatible v2412) |
 
 ```bash
-# Trouver le tutoriel KP505 dans v2412
+# Vérification : cette recherche ne renvoie rien en v2412
 find $FOAM_TUTORIALS -name "*KP505*" -o -name "*overset*propeller*" 2>/dev/null
 
-# Chemin probable :
-ls $FOAM_TUTORIALS/incompressible/overPimpleDyMFoam/propeller/
+# Tutoriels overset disponibles (sans hélice) : cylinder, rotatingSquare, simpleRotor, twoSimpleRotors
+ls $FOAM_TUTORIALS/incompressible/overPimpleDyMFoam/
 ```
 
 #### Fichier clé : `constant/dynamicMeshDict`
@@ -1425,10 +1428,10 @@ Mon objectif est...
 │   └──► MRF (pimpleFoam/RAS/propeller)  ✅ commencer ici
 │
 ├─ Courbe KT-KQ complète + sillage précis
-│   └──► Sliding Grid AMI (pimpleDyMFoam/propeller)
+│   └──► Sliding Grid AMI (pimpleFoam/RAS/propeller)
 │
 ├─ Propulseur + carène, manœuvre, cavitation, recherche
-│   └──► Overset Chimère (overPimpleDyMFoam/propeller KP505)
+│   └──► Overset Chimère (overPimpleDyMFoam, cas KP505 à monter soi-même)
 ```
 
 ---
